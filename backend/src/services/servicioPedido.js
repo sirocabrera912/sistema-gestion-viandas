@@ -1,13 +1,12 @@
+// servicios/servicioPedido.js
 import sequelize from '../config/database.js';
-import Menu from '../models/menu.js';
-import HistorialPedido from '../models/historialPedido.js';
 import repositorioPedido from '../repositorios/repositorioPedido.js';
 import repositorioMenu from '../repositorios/repositorioMenu.js';
 import repositorioHistorial from '../repositorios/repositorioHistorialPedido.js';
 
-
 class ServicioPedido {
-  async calcularCupoDisponible(menuId, fecha, pedidoIdExcluir = null, transaction = null) {
+  // Método definido como función flecha para asegurar que 'this' apunte siempre a ServicioPedido
+  calcularCupoDisponible = async (menuId, fecha, pedidoIdExcluir = null, transaction = null) => {
     const menu = await repositorioMenu.obtenerPorId(menuId, { transaction });
     if (!menu) {
       throw new Error('MenuInexistente');
@@ -19,9 +18,10 @@ class ServicioPedido {
     });
 
     return menu.cupoDiario - cantidadOcupada;
-  }
+  };
 
-  async crearPedido(datos, usuarioId) {
+  // Método definido como función flecha
+  crearPedido = async (datos, usuarioId) => {
     const { menuId, fecha, cantidad, turnoEntrega, puntoRetiro, observaciones } = datos;
 
     if (!cantidad || cantidad <= 0) {
@@ -33,18 +33,11 @@ class ServicioPedido {
     try {
       const menu = await repositorioMenu.obtenerPorId(menuId, { transaction: t });
       
-      if (!menu) {
-        throw new Error('MenuInexistente');
-      }
+      if (!menu) throw new Error('MenuInexistente');
+      if (!menu.activo) throw new Error('MenuInactivo');
+      if (menu.fecha !== fecha) throw new Error('FechaNoDisponible');
 
-      if (!menu.activo) {
-        throw new Error('MenuInactivo');
-      }
-
-      if (menu.fecha !== fecha) {
-        throw new Error('FechaNoDisponible');
-      }
-
+      // Se invoca mediante 'this' con absoluta seguridad de contexto
       const cupoDisponible = await this.calcularCupoDisponible(menuId, fecha, null, t);
 
       if (cupoDisponible < cantidad) {
@@ -59,13 +52,12 @@ class ServicioPedido {
         fecha,
         cantidad,
         turnoEntrega,
-        direccion: puntoRetiro || datos.direccion, // Mapeo a la columna direccion del modelo
+        direccion: puntoRetiro || datos.direccion,
         observaciones,
         estado: 'pendiente',
         total
       }, { transaction: t });
 
-      // Registramos la auditoría mediante el repositorio
       await repositorioHistorial.crear({
         pedidoId: nuevoPedido.id,
         usuarioId: usuarioId,
@@ -79,9 +71,10 @@ class ServicioPedido {
       await t.rollback();
       throw error;
     }
-  }
+  };
 
-  async editarPedido(id, datos, usuarioId, esAdmin) {
+  // Método definido como función flecha
+  editarPedido = async (id, datos, usuarioId, esAdmin) => {
     const t = await sequelize.transaction();
     try {
       const pedido = await repositorioPedido.obtenerPorId(id, { transaction: t });
@@ -117,7 +110,9 @@ class ServicioPedido {
       };
 
       if (datos.turnoEntrega !== undefined) datosActualizar.turnoEntrega = datos.turnoEntrega;
-      if (datos.puntoRetiro !== undefined || datos.direccion !== undefined) datosActualizar.direccion = datos.puntoRetiro || datos.direccion;
+      if (datos.puntoRetiro !== undefined || datos.direccion !== undefined) {
+        datosActualizar.direccion = datos.puntoRetiro || datos.direccion;
+      }
       if (datos.observaciones !== undefined) datosActualizar.observaciones = datos.observaciones;
 
       const pedidoActualizado = await repositorioPedido.actualizar(id, datosActualizar, { transaction: t });
@@ -136,9 +131,10 @@ class ServicioPedido {
       await t.rollback();
       throw error;
     }
-  }
+  };
 
-  async cancelarPedido(id, usuarioId, esAdmin) {
+  // Método definido como función flecha
+  cancelarPedido = async (id, usuarioId, esAdmin) => {
     const t = await sequelize.transaction();
     try {
       const pedido = await repositorioPedido.obtenerPorId(id, { transaction: t });
@@ -170,9 +166,10 @@ class ServicioPedido {
       await t.rollback();
       throw error;
     }
-  }
+  };
 
-  async confirmarPedido(id, usuarioId) {
+  // Método definido como función flecha
+  confirmarPedido = async (id, usuarioId) => {
     const t = await sequelize.transaction();
     try {
       const pedido = await repositorioPedido.obtenerPorId(id, { transaction: t });
@@ -200,9 +197,10 @@ class ServicioPedido {
       await t.rollback();
       throw error;
     }
-  }
+  };
 
-  async entregarPedido(id, usuarioId) {
+  // Método definido como función flecha
+  entregarPedido = async (id, usuarioId) => {
     const t = await sequelize.transaction();
     try {
       const pedido = await repositorioPedido.obtenerPorId(id, { transaction: t });
@@ -230,7 +228,8 @@ class ServicioPedido {
       await t.rollback();
       throw error;
     }
-  }
+  };
 }
 
+// Exportamos la instancia única (Singleton)
 export default new ServicioPedido();

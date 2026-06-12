@@ -1,59 +1,72 @@
+// servicios/servicioAuth.js
 import bcrypt from 'bcryptjs';
 import repositorioUsuario from '../repositorios/repositorioUsuario.js';
 
-//Registra un nuevo usuario en el sistema utilizando el repositorio.
-const register = async (data) => {
-  const { password, email, ...userData } = data;
-
-  if (!password || password.trim() === '') {
-    throw new ValidationError('La contraseña es requerida');
+// Clases de errores personalizadas
+class ValidationError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'ValidationError';
+    this.status = 400;
   }
+}
 
-  // 1. Verificar si el email ya está registrado en el sistema
-  // Se busca en todo el modelo para garantizar unicidad absoluta
-  const existingEmail = await repositorioUsuario.obtenerCualquieraPorEmail(email);
-  if (existingEmail) {
-    throw new ValidationError('El correo electrónico ya se encuentra registrado');
+class UnauthorizedError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'UnauthorizedError';
+    this.status = 401;
   }
+}
 
-  // 2. Encriptar la contraseña 
-  const hashedPassword = await bcrypt.hash(password, 12);
+class ServicioAuth {
+  // Definido como función flecha para proteger el contexto de 'this'
+  register = async (data) => {
+    const { password, email, ...userData } = data;
 
-  // 3. Crear el registro en la base de datos mapeando 'passwordHash'
-  const newUser = await repositorioUsuario.crear({
-    nombre: userData.nombre,
-    email: email,
-    passwordHash: hashedPassword,
-    rol: userData.rol || 'usuario',
-    activo: true
-  });
+    if (!password || password.trim() === '') {
+      throw new ValidationError('La contraseña es requerida');
+    }
 
-  // 4. Retornar el objeto plano de Sequelize sin datos sensibles
-  const usuarioPlano = newUser.toJSON();
-  delete usuarioPlano.passwordHash; // Protegemos el hash antes de enviarlo al exterior
+    const existingEmail = await repositorioUsuario.obtenerPorEmail(email);
+    if (existingEmail) {
+      throw new ValidationError('El correo electrónico ya se encuentra registrado');
+    }
 
-  return usuarioPlano;
-};
+    const hashedPassword = await bcrypt.hash(password, 12);
 
-// Valida las credenciales de un usuario activo para permitir el inicio de sesión.
-const login = async (email, password) => {
-  if (!email || !password) {
-    throw new UnauthorizedError('Credenciales inválidas');
-  }
+    const newUser = await repositorioUsuario.crear({
+      nombre: userData.nombre,
+      email: email,
+      passwordHash: hashedPassword,
+      rol: userData.rol || 'usuario',
+      activo: true
+    });
 
-  // 1. Buscar el usuario activo por su dirección de email utilizando el repositorio concreto
-  const user = await repositorioUsuario.obtenerPorEmail(email);
-  if (!user) {
-    throw new UnauthorizedError('Credenciales inválidas');
-  }
+    const usuarioPlano = newUser.toJSON();
+    delete usuarioPlano.passwordHash;
 
-  // 2. Verificar correspondencia de contraseña contra 'passwordHash'
-  const isMatch = await bcrypt.compare(password, user.passwordHash);
-  if (!isMatch) {
-    throw new UnauthorizedError('Credenciales inválidas');
-  }
+    return usuarioPlano;
+  };
 
-  return user;
-};
+  // Definido como función flecha para proteger el contexto de 'this'
+  login = async (email, password) => {
+    if (!email || !password) {
+      throw new UnauthorizedError('Credenciales inválidas');
+    }
 
-export default { register, login };
+    const user = await repositorioUsuario.obtenerPorEmail(email);
+    if (!user) {
+      throw new UnauthorizedError('Credenciales inválidas');
+    }
+
+    const isMatch = await bcrypt.compare(password, user.passwordHash);
+    if (!isMatch) {
+      throw new UnauthorizedError('Credenciales inválidas');
+    }
+
+    return user;
+  };
+}
+
+export default new ServicioAuth();
