@@ -49,21 +49,30 @@ HistorialPedido.init({
     type: DataTypes.TEXT,
     allowNull: true,
     field: 'valor_anterior',
-    validate: {
-      isIn: {
-        args: [['pendiente', 'confirmado', 'cancelado', 'entregado']],
-        msg: 'Estado de pedido no válido.'
+    esJSON(value) {
+        if (value) {
+          try {
+            JSON.parse(value);
+          } catch (e) {
+            throw new Error('El valor anterior debe ser una cadena JSON válida.');
+          }
+        }
       }
-    }
   },
   valorNuevo: {
     type: DataTypes.TEXT,
     allowNull: true,
     field: 'valor_nuevo',
     validate: {
-      isIn: {
-        args: [['pendiente', 'confirmado', 'cancelado', 'entregado']],
-        msg: 'Estado de pedido no válido.'
+      // Validador personalizado para asegurar que sea un formato JSON correcto
+      esJSON(value) {
+        if (value) {
+          try {
+            JSON.parse(value);
+          } catch (e) {
+            throw new Error('El valor nuevo debe ser una cadena JSON válida.');
+          }
+        }
       }
     }
   }
