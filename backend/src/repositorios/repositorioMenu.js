@@ -1,6 +1,6 @@
 // repositorios/repositorioMenu.js
 import RepositorioBase from './repositorioBase.js';
-import Menu from '../modelos/menu.js';
+import Menu from '../models/menu.js';
 import { Op } from 'sequelize';
 
 class RepositorioMenu extends RepositorioBase {

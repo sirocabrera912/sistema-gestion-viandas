@@ -1,7 +1,7 @@
 // repositorios/repositorioHistorial.js
 import RepositorioBase from './repositorioBase.js';
-import HistorialPedido from '../modelos/historialPedido.js';
-import Usuario from '../modelos/usuario.js';
+import HistorialPedido from '../models/historialPedido.js';
+import Usuario from '../models/usuario.js';
 
 class RepositorioHistorial extends RepositorioBase {
   constructor() {

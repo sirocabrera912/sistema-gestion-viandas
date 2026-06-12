@@ -1,0 +1,22 @@
+### 1. Probar el Ping del servidor (Health Check)
+GET http://localhost:3000/api/ping
+
+### 1. Iniciar sesión (Login)
+# Guardamos el nombre de la petición como 'login' para capturar su respuesta
+# @name login
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "luis@dds.com",
+  "password": "user123"
+}
+
+###
+
+# 2. Guardamos el Access Token devuelto en una variable local del archivo
+@tokenDeAcceso = {{login.response.body.accessToken}}
+
+### 3. Probar una consulta privada (ej: obtener menús) utilizando la variable
+GET http://localhost:3000/api/menus
+Authorization: Bearer {{tokenDeAcceso}}

@@ -1,6 +1,6 @@
 // repositorios/repositorioUsuario.js
 import RepositorioBase from './repositorioBase.js';
-import Usuario from '../modelos/usuario.js';
+import Usuario from '../models/usuario.js';
 
 class RepositorioUsuario extends RepositorioBase {
   constructor() {

@@ -1,2 +1,0 @@
-### 1. Probar el Ping del servidor (Health Check)
-GET http://localhost:3000/api/ping

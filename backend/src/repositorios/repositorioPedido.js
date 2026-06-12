@@ -1,8 +1,8 @@
 // repositorios/repositorioPedido.js
 import RepositorioBase from './repositorioBase.js';
-import Pedido from '../modelos/pedido.js';
-import Menu from '../modelos/menu.js';
-import Usuario from '../modelos/usuario.js';
+import Pedido from '../models/pedido.js';
+import Menu from '../models/menu.js';
+import Usuario from '../models/usuario.js';
 import { Op } from 'sequelize';
 
 class RepositorioPedido extends RepositorioBase {

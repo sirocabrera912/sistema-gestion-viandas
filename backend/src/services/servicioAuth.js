@@ -1,5 +1,5 @@
-// servicios/servicioAuth.js
 import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
 import repositorioUsuario from '../repositorios/repositorioUsuario.js';
 
 // Clases de errores personalizadas
@@ -55,17 +55,38 @@ class ServicioAuth {
       throw new UnauthorizedError('Credenciales inválidas');
     }
 
+    // 1. Buscar el usuario activo por su dirección de email utilizando el repositorio
     const user = await repositorioUsuario.obtenerPorEmail(email);
-    if (!user) {
+    if (!user || !user.activo) {
       throw new UnauthorizedError('Credenciales inválidas');
     }
 
+    // 2. Verificar correspondencia de contraseña contra 'passwordHash'
     const isMatch = await bcrypt.compare(password, user.passwordHash);
     if (!isMatch) {
       throw new UnauthorizedError('Credenciales inválidas');
     }
 
-    return user;
+    // 3. Generar el Access Token (JWT firmado, dura 15 minutos)
+    const accessToken = jwt.sign(
+      { id: user.id, email: user.email, rol: user.rol, nombre: user.nombre },
+      process.env.JWT_SECRET || 'c1a3v3_s3cr3t_d3s_acc3ss_t0k3n_2026',
+      { expiresIn: '15m' }
+    );
+
+    // 4. Generar el Refresh Token (JWT firmado, dura 7 días)
+    const refreshToken = jwt.sign(
+      { id: user.id },
+      process.env.JWT_REFRESH_SECRET || 'c1a3v3_s3cr3t_d3s_r3fr3sh_t0k3n_2026',
+      { expiresIn: '7d' }
+    );
+
+    // 5. Retornar el objeto estructurado para que el controlador lo reciba con éxito
+    return { 
+      accessToken, 
+      refreshToken, 
+      usuario: user 
+    };
   };
 }
 
