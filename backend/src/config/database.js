@@ -4,7 +4,7 @@ import { Sequelize } from 'sequelize';
 const sequelize = new Sequelize({
   dialect: 'sqlite',
   // Ruta relativa apuntando a datos/db.sqlite
-  storage: './datos/db.sqlite',
+  storage: process.env.NODE_ENV === 'test' ? ':memory:' : './datos/db.sqlite',
   // Opcional: deshabilita el logging en consola de las consultas SQL
   logging: false, 
 });
