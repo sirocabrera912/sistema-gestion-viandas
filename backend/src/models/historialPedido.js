@@ -49,7 +49,8 @@ HistorialPedido.init({
     type: DataTypes.TEXT,
     allowNull: true,
     field: 'valor_anterior',
-    esJSON(value) {
+    validate: { // <-- AGREGAR ESTA LLAVE
+      esJSON(value) {
         if (value) {
           try {
             JSON.parse(value);
@@ -58,6 +59,7 @@ HistorialPedido.init({
           }
         }
       }
+    }
   },
   valorNuevo: {
     type: DataTypes.TEXT,

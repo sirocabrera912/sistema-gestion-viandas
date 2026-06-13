@@ -147,13 +147,13 @@ describe('Suite de Pruebas - Gestión de Viandas API', () => {
       .send({
         menuId: menuIdValido,
         fecha: '2026-06-18',
-        cantidad: 2,
+        cantidad: 3,
         turnoEntrega: 'almuerzo',
         puntoRetiro: 'Campus - Buffet'
       });
 
     expect(res.statusCode).toBe(201);
-    expect(Number(res.body.total)).toBe(9000); // 2 * 4500
+    expect(Number(res.body.total)).toBe(13500); // 2 * 4500
     expect(res.body.estado).toBe('pendiente');
   });
 

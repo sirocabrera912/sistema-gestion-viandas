@@ -49,27 +49,13 @@ class AuthController {
   refresh = async (req, res, next) => {
     try {
       const refreshToken = req.cookies.refreshToken;
-      if (!refreshToken) {
-        return res.status(401).json({ error: 'Acceso denegado: No se encontró token de renovación' });
-      }
-
-      const secretoRefresh = process.env.JWT_REFRESH_SECRET || 'c1a3v3_s3cr3t_d3s_r3fr3sh_t0k3n_2026';
-
-      jwt.verify(refreshToken, secretoRefresh, (err, decoded) => {
-        if (err) {
-          return res.status(403).json({ error: 'Acceso denegado: Token de renovación inválido o expirado' });
-        }
-
-        const nuevoAccessToken = jwt.sign(
-          { id: decoded.id, email: decoded.email, rol: decoded.rol, nombre: decoded.nombre },
-          process.env.JWT_SECRET || 'c1a3v3_s3cr3t_d3s_acc3ss_t0k3n_2026',
-          { expiresIn: '15m' }
-        );
-
-        res.json({ accessToken: nuevoAccessToken });
-      });
+      
+      // Llamamos al servicio de autenticación para resolver el refresco
+      const { accessToken } = await servicioAuth.refresh(refreshToken);
+      
+      res.json({ accessToken });
     } catch (error) {
-      next(error);
+      next(error); // El middleware de errores responderá con status 401 o 403 según corresponda
     }
   };
 }

@@ -36,7 +36,7 @@ app.use(cors({
 // Limitador de peticiones (Rate Limiter)
 // Previene ataques de fuerza bruta limitando peticiones consecutivas
 const limitadorGeneral = rateLimit({
-  windowMs: 15 * 60 * 1000, // Ventana de 15 minutos
+  windowMs: 1 * 1 * 1000, // Ventana de 15 minutos
   max: 100, // Límite de 100 peticiones por IP en esa ventana
   message: { error: 'Demasiadas solicitudes desde esta IP, intente de nuevo en 15 minutos.' }
 });

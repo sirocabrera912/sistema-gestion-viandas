@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node src/app.js",
     "dev": "nodemon src/app.js",
-    "init-db": "node scripts/inicializar-bd.js",
+    "init-db": "node src/scripts/inicializar-bd.js",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --force-exit --runInBand"
   },
   "dependencies": {

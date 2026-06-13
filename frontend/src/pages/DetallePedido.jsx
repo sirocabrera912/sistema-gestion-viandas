@@ -37,17 +37,39 @@ export default function DetallePedido() {
 
   // Función auxiliar para parsear y renderizar de forma segura los valores JSON de la auditoría
   const renderizarValoresAuditoria = (valorJSON) => {
-    if (!valorJSON) return <span style={{ color: '#7f8c8d' }}>N/A</span>;
+    if (!valorJSON) return <span style={{ color: '#7f8c8d', fontStyle: 'italic' }}>N/A</span>;
     try {
       const objeto = JSON.parse(valorJSON);
+      
+      // Si es una cadena JSON que representa el estado del pedido, mostramos solo las propiedades clave
       return (
-        <pre style={{ margin: 0, fontSize: '0.85em', fontFamily: 'monospace', backgroundColor: '#f5f6fa', padding: 5, borderRadius: 4 }}>
-          {JSON.stringify(objeto, null, 2)}
-        </pre>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.88em', minWidth: 150 }}>
+          <div>
+            <span style={{ fontSize: '0.85em', color: '#7f8c8d' }}>Estado:</span>{' '}
+            <span style={{ 
+              padding: '2px 6px', 
+              borderRadius: 10, 
+              fontSize: '0.8em',
+              fontWeight: 'bold',
+              backgroundColor: objeto.estado === 'pendiente' ? '#ffeaa7' : objeto.estado === 'confirmado' ? '#74b9ff' : objeto.estado === 'entregado' ? '#55efc4' : '#ff7675',
+              color: objeto.estado === 'pendiente' ? '#b7791f' : objeto.estado === 'confirmado' ? '#2b6cb0' : objeto.estado === 'entregado' ? '#276749' : '#9b2c2c'
+            }}>
+              {objeto.estado.toUpperCase()}
+            </span>
+          </div>
+          <div>
+            <span style={{ fontSize: '0.85em', color: '#7f8c8d' }}>Cant:</span>{' '}
+            <strong>{objeto.cantidad} porciones</strong>
+          </div>
+          <div>
+            <span style={{ fontSize: '0.85em', color: '#7f8c8d' }}>Total:</span>{' '}
+            <strong style={{ color: '#27ae60' }}>${objeto.total}</strong>
+          </div>
+        </div>
       );
     } catch (e) {
-      // Si por alguna razón no es JSON, se renderiza como texto plano
-      return <span>{valorJSON}</span>;
+      // Si el valor no es un JSON estructurado (ej. un texto plano antiguo), lo muestra como texto simple
+      return <span style={{ fontSize: '0.9em' }}>{valorJSON}</span>;
     }
   };
 
@@ -122,7 +144,7 @@ export default function DetallePedido() {
                 </tr>
               </thead>
               <tbody>
-                {historial.map((item) => (
+                {historial.sort((a, b) => new Date(b.fechaHora) - new Date(a.fechaHora)).map((item) => (
                   <tr key={item.id} style={{ borderBottom: '1px solid #eee' }}>
                     <td style={{ padding: 10, fontWeight: 'bold', color: '#2980b9' }}>
                       {item.accion.toUpperCase()}

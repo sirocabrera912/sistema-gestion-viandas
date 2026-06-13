@@ -15,6 +15,8 @@ import AltaEdicionPedido from './pages/AltaEdicionPedido.jsx';
 import ResumenAdmin from './pages/ResumenAdmin.jsx';
 import PaginaNoEncontrada from './pages/PaginaNoEncontrada.jsx';
 
+localStorage.removeItem('accessToken');
+
 export default function App() {
   return (
     <AuthProvider>

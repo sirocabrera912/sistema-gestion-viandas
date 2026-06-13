@@ -20,7 +20,7 @@ class UnauthorizedError extends Error {
 }
 
 class ServicioAuth {
-  // Definido como función flecha para proteger el contexto de 'this'
+  // 1. Método Register
   register = async (data) => {
     const { password, email, ...userData } = data;
 
@@ -49,45 +49,68 @@ class ServicioAuth {
     return usuarioPlano;
   };
 
-  // Definido como función flecha para proteger el contexto de 'this'
+  // 2. Método Login
   login = async (email, password) => {
     if (!email || !password) {
       throw new UnauthorizedError('Credenciales inválidas');
     }
 
-    // 1. Buscar el usuario activo por su dirección de email utilizando el repositorio
     const user = await repositorioUsuario.obtenerPorEmail(email);
     if (!user || !user.activo) {
       throw new UnauthorizedError('Credenciales inválidas');
     }
 
-    // 2. Verificar correspondencia de contraseña contra 'passwordHash'
     const isMatch = await bcrypt.compare(password, user.passwordHash);
     if (!isMatch) {
       throw new UnauthorizedError('Credenciales inválidas');
     }
 
-    // 3. Generar el Access Token (JWT firmado, dura 15 minutos)
     const accessToken = jwt.sign(
       { id: user.id, email: user.email, rol: user.rol, nombre: user.nombre },
       process.env.JWT_SECRET || 'c1a3v3_s3cr3t_d3s_acc3ss_t0k3n_2026',
       { expiresIn: '15m' }
     );
 
-    // 4. Generar el Refresh Token (JWT firmado, dura 7 días)
     const refreshToken = jwt.sign(
       { id: user.id },
       process.env.JWT_REFRESH_SECRET || 'c1a3v3_s3cr3t_d3s_r3fr3sh_t0k3n_2026',
       { expiresIn: '7d' }
     );
 
-    // 5. Retornar el objeto estructurado para que el controlador lo reciba con éxito
     return { 
       accessToken, 
       refreshToken, 
       usuario: user 
     };
   };
-}
+
+  // 3. Método Refresh
+  refresh = async (refreshToken) => {
+    if (!refreshToken) {
+      throw new UnauthorizedError('Acceso denegado: No se encontró token de renovación');
+    }
+    const secretoRefresh = process.env.JWT_REFRESH_SECRET || 'c1a3v3_s3cr3t_d3s_r3fr3sh_t0k3n_2026';
+    try {
+      // 1. Verificamos la firma del Refresh Token de forma síncrona
+      const decoded = jwt.verify(refreshToken, secretoRefresh);
+      
+      // 2. Buscamos al usuario en la base de datos utilizando el repositorio
+      const user = await repositorioUsuario.obtenerPorId(decoded.id);
+      if (!user || !user.activo) {
+        throw new UnauthorizedError('Acceso denegado: Usuario no encontrado o inactivo');
+      }
+      
+      // 3. Generamos el nuevo Access Token con sus datos actualizados
+      const accessToken = jwt.sign(
+        { id: user.id, email: user.email, rol: user.rol, nombre: user.nombre },
+        process.env.JWT_SECRET || 'c1a3v3_s3cr3t_d3s_acc3ss_t0k3n_2026',
+        { expiresIn: '15m' }
+      );
+      return { accessToken };
+    } catch (err) {
+      throw new UnauthorizedError('Acceso denegado: Token de renovación inválido o expirado');
+    }
+  };
+} 
 
 export default new ServicioAuth();
