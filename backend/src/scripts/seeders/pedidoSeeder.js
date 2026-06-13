@@ -1,4 +1,5 @@
 import Pedido from '../../models/pedido.js';
+import HistorialPedido from '../../models/historialPedido.js';
 
 export async function inicializarPedidos(usuarios, menus) {
   console.log('⏳ Creando pedidos de prueba...');
@@ -144,4 +145,16 @@ export async function inicializarPedidos(usuarios, menus) {
 
   const pedidos = await Pedido.bulkCreate(pedidosSemilla);
   console.log(`✔ ${pedidos.length} pedidos creados con éxito.`);
+
+  console.log('⏳ Creando historial de auditoría inicial para los pedidos semilla...');
+  const historialesSemilla = pedidos.map(p => ({
+    pedidoId: p.id,
+    usuarioId: p.usuarioId, // Quien realizó el pedido original
+    accion: 'creacion',
+    fechaHora: new Date(),
+    valorNuevo: JSON.stringify(p.toJSON())
+  }));
+
+  await HistorialPedido.bulkCreate(historialesSemilla);
+  console.log('✔ Historial de auditoría inicial poblado con éxito.');
 }
