@@ -29,14 +29,15 @@ export default function AltaEdicionPedido() {
   const menuIdSeleccionado = useWatch({ control, name: 'menuId' });
   const cantidadSeleccionada = useWatch({ control, name: 'cantidad' }) || 0;
 
+  // Filtramos la información del menú seleccionado de forma segura
+  const menuSeleccionadoInfo = menus.find(m => Number(m.id) === Number(menuIdSeleccionado));
+
   useEffect(() => {
     const inicializarPantalla = async () => {
       try {
-        // 1. Cargamos el listado de menús de la base de datos
         const listaMenus = await menuService.obtenerTodos();
         setMenus(listaMenus);
 
-        // 2. Si hay un ID en la URL, estamos en modo EDICIÓN: recuperamos los datos del pedido original
         if (id) {
           const pedidoOriginal = await pedidoService.obtenerPorId(id);
           
@@ -44,7 +45,6 @@ export default function AltaEdicionPedido() {
           setValue('fecha', pedidoOriginal.fecha);
           setValue('cantidad', pedidoOriginal.cantidad);
           setValue('turnoEntrega', pedidoOriginal.turnoEntrega);
-          // Mapeamos el campo 'direccion' de tu base de datos a 'puntoRetiro' del formulario
           setValue('puntoRetiro', pedidoOriginal.direccion); 
           setValue('observaciones', pedidoOriginal.observaciones || '');
         }
@@ -58,15 +58,28 @@ export default function AltaEdicionPedido() {
     inicializarPantalla();
   }, [id, setValue]);
 
-  // Obtener la información del menú seleccionado en tiempo real para la visualización del total
-  const menuSeleccionadoInfo = menus.find(m => Number(m.id) === Number(menuIdSeleccionado));
+  // CORRECCIÓN DE LA FECHA: Sincroniza el campo oculto de fecha en react-hook-form usando 'setValue'
+  useEffect(() => {
+    if (menuSeleccionadoInfo) {
+      setValue('fecha', menuSeleccionadoInfo.fecha);
+    } else {
+      setValue('fecha', '');
+    }
+  }, [menuIdSeleccionado, menuSeleccionadoInfo, setValue]);
+
+  // BLOQUEO POR TECLADO: Evita la escritura de signos, decimales o exponentes en el campo de cantidad
+  const handleBloquearTeclasEspeciales = (e) => {
+    if (['-', '+', 'e', 'E', '.', ','].includes(e.key)) {
+      e.preventDefault();
+    }
+  };
 
   const onSubmit = async (datos) => {
     setErrorServidor('');
     try {
       const payload = {
         menuId: Number(datos.menuId),
-        fecha: datos.fecha,
+        fecha: datos.fecha, // Ahora sí se enviará correctamente gracias al input hidden
         cantidad: Number(datos.cantidad),
         turnoEntrega: datos.turnoEntrega,
         puntoRetiro: datos.puntoRetiro,
@@ -74,16 +87,13 @@ export default function AltaEdicionPedido() {
       };
 
       if (id) {
-        // Enviar actualización a la API (PUT /api/pedidos/:id)
         await pedidoService.actualizar(id, payload);
       } else {
-        // Enviar creación a la API (POST /api/pedidos)
         await pedidoService.crear(payload);
       }
 
-      navigate('/pedidos'); // Redirección al listado general tras el éxito
+      navigate('/pedidos');
     } catch (error) {
-      // Capturamos las excepciones de negocio controladas en el backend (ej: 'CupoInsuficiente')
       setErrorServidor(error.response?.data?.error || 'No se pudo procesar la solicitud.');
     }
   };
@@ -113,11 +123,15 @@ export default function AltaEdicionPedido() {
         )}
 
         <form onSubmit={handleSubmit(onSubmit)}>
+          
+          {/* INPUT HIDDEN DE FECHA: Registra la fecha de forma invisible para que viaje en el payload */}
+          <input type="hidden" {...register('fecha')} />
+
           {/* Campo: Selección de Menú */}
           <div style={{ marginBottom: 15 }}>
             <label style={{ display: 'block', marginBottom: 5, fontWeight: 'bold' }}>Selecciona tu Vianda:</label>
             <select 
-              disabled={!!id} // El menú de un pedido existente no se puede cambiar por regla de negocio
+              disabled={!!id} 
               style={{ width: '100%', padding: '8px' }}
               {...register('menuId', { required: 'Debe seleccionar un menú de la lista.' })}
             >
@@ -131,23 +145,13 @@ export default function AltaEdicionPedido() {
             {errors.menuId && <p style={{ color: '#e74c3c', margin: '5px 0 0' }}>{errors.menuId.message}</p>}
           </div>
 
-          {/* Campo: Fecha (Sincronizada con el menú seleccionado) */}
-          <div style={{ marginBottom: 15 }}>
-            <label style={{ display: 'block', marginBottom: 5, fontWeight: 'bold' }}>Fecha de Retiro/Entrega:</label>
-            <input 
-              type="date" 
-              disabled={!!id} // La fecha del pedido no se puede editar
-              style={{ width: '100%', padding: '8px', boxSizing: 'border-box' }}
-              {...register('fecha', { required: 'La fecha es obligatoria.' })}
-            />
-            {errors.fecha && <p style={{ color: '#e74c3c', margin: '5px 0 0' }}>{errors.fecha.message}</p>}
-          </div>
-
-          {/* Campo: Cantidad */}
+          {/* Campo: Cantidad (Con bloqueadores físicos y validación) */}
           <div style={{ marginBottom: 15 }}>
             <label style={{ display: 'block', marginBottom: 5, fontWeight: 'bold' }}>Cantidad de Porciones:</label>
             <input 
               type="number" 
+              min="1" // <-- HTML5: Evita que las flechas del navegador bajen de 1
+              onKeyDown={handleBloquearTeclasEspeciales} // <-- JS: Bloquea físicamente escribir '-' o 'e'
               style={{ width: '100%', padding: '8px', boxSizing: 'border-box' }}
               {...register('cantidad', { 
                 required: 'La cantidad es obligatoria.',
@@ -193,8 +197,11 @@ export default function AltaEdicionPedido() {
           {menuSeleccionadoInfo && (
             <div style={{ padding: '12px', backgroundColor: '#e8f4f8', borderRadius: 4, marginBottom: 20, borderLeft: '4px solid #2980b9' }}>
               <span style={{ fontSize: '0.9em', color: '#34495e' }}>Precio Unitario: ${menuSeleccionadoInfo.precio}</span>
-              <h4 style={{ margin: '5px 0 0', color: '#2c3e50' }}>
+              <h3 style={{ margin: '5px 0 0', color: '#2c3e50' }}>
                 Importe Total Estimado: ${cantidadSeleccionada * menuSeleccionadoInfo.precio}
+              </h3>
+              <h4 style={{ margin: '5px 0 0', color: '#7f8c8d', fontWeight: 'normal', marginTop: 5 }}>
+                Fecha de Entrega fijada: <strong>{menuSeleccionadoInfo.fecha}</strong>
               </h4>
             </div>
           )}

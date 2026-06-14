@@ -17,14 +17,14 @@ export default function ListadoPedidos() {
   const [filtros, setFiltros] = useState({});
   const [errorApi, setErrorServidor] = useState('');
 
-  const limite = 5; // Cantidad de pedidos por página
+  const limite = 10; // Cantidad de pedidos por página
 
   const cargarPedidos = async () => {
     setErrorServidor('');
     try {
       const query = {
-        page: pagina,
-        limit: limite,
+        pagina: pagina,
+        limite: limite,
         ...filtros
       };
       const respuesta = await pedidoService.obtenerTodos(query);
