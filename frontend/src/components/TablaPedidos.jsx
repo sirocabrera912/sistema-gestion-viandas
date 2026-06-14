@@ -63,7 +63,8 @@ export default function TablaPedidos({ pedidos, onAccion }) {
                       Cancelar
                     </button>
                   )}
-                  {p.estado === 'pendiente' && (
+                  {/* CORRECCIÓN: El botón Editar ahora se renderiza tanto en pendiente como en confirmado */}
+                  {['pendiente', 'confirmado'].includes(p.estado) && (
                     <button 
                       onClick={() => navigate(`/pedidos/editar/${p.id}`)} 
                       style={{ padding: '4px 8px', backgroundColor: '#f1c40f', color: 'black', border: 'none', borderRadius: 4, cursor: 'pointer' }}
