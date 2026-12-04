@@ -8,7 +8,7 @@ Este proyecto consiste en un sistema integral (Full-Stack) diseñado para la ges
 El repositorio está dividido en dos aplicaciones principales: `backend` y `frontend`.
 
 ```text
-parcial_2_grupo_25/
+sistema-gestion-viandas/
 ├── backend/                  # API RESTful en Node.js + Express
 │   ├── src/
 │   │   ├── app.js            # Configuración principal de la aplicación
