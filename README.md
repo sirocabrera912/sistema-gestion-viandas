@@ -1,10 +1,5 @@
 # Sistema Full-Stack de Gestión de Viandas con Cupos Diarios
 
-**Asignatura:** Desarrollo de Software (DDS 2026)  
-**Instancia:** TP previo - Parcial 2  
-**Curso:** 3K2  
-**Grupo:** 25  
-
 ## Descripción General
 Este proyecto consiste en un sistema integral (Full-Stack) diseñado para la gestión eficiente de pedidos de viandas. El sistema permite a los usuarios visualizar los menús disponibles para una fecha determinada, realizar pedidos y gestionarlos. A su vez, impone reglas de negocio estrictas, como el control de cupos diarios disponibles por menú, garantizando que no se sobrepase la capacidad de producción. Además, los usuarios con rol de administrador pueden gestionar y auditar todo el flujo lógico de pedidos de viandas, asegurando un control total sobre las operaciones.
 
@@ -65,8 +60,8 @@ PORT=3000
 NODE_ENV=development
 
 # Claves de firma criptográfica para JWT
-JWT_SECRET=s0y_un_s3cr3t0_d3l_jwt_2026
-JWT_REFRESH_SECRET=no_le_digas_a_nadie_3l_s3cr3t0_d3l_r3fr3sh_t0k3n_2026
+JWT_SECRET=tu_clave_secreta_jwt
+JWT_REFRESH_SECRET=tu_clave_secreta_refresh
 
 # Tiempos de expiración de tokens
 JWT_EXPIRES_IN=15m
@@ -147,6 +142,3 @@ npm run test
 - **Aislamiento en Pruebas:** Al ejecutar las pruebas de Jest (`npm run test`), la base de datos se recrea completamente en memoria (SQLite in-memory) en cada ejecución. Esto asegura el aislamiento de las pruebas, pero implica que los datos de prueba no persisten una vez finalizada la ejecución de la suite.
 
 ---
-
-## Observaciones Adicionales:
-- Utilizamos estilos en linea para el decorado de los componentes porque la aplicación es pequeña y no hay una gran cantidad de componentes como para reutilizar estilos. Por mas que no sea la mejor practica preferimos mantenerlo simple
